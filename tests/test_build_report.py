@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 import build_report
@@ -44,7 +46,7 @@ def test_parse_markdown_extracts_headings_subtitle_tables_figures_and_lists():
 
 
 def test_inline_markup_escapes_xml_and_preserves_code_spans():
-    fonts = build_report.FontSet("Lato-Regular", "Lato-Bold", "Lato-Italic", "Lato-BoldItalic", "DejaVuSansMono")
+    fonts = build_report.FontSet("DejaVuSans", "DejaVuSans-Bold", "DejaVuSans-Oblique", "DejaVuSans-BoldOblique", "DejaVuSansMono")
     out = build_report.inline_markup("Use `a < b & *c*` with **bold** and [docs](https://example.com/?a=1&b=2).", fonts)
     assert '<font name="DejaVuSansMono" size="8.2">a &lt; b &amp; *c*</font>' in out
     assert "<b>bold</b>" in out
@@ -71,6 +73,29 @@ def test_build_pdf_rejects_overflow_without_overwriting_existing_pdf(tmp_path):
         build_report.build_pdf(input_path=md, output_path=output, max_pages=1)
     assert output.read_bytes() == b"original-pdf"
     assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_register_fonts_always_uses_the_dejavu_files_shipped_with_matplotlib():
+    import matplotlib
+    from reportlab.pdfbase import pdfmetrics
+
+    fonts = build_report.register_fonts()
+    assert fonts == build_report.FontSet("DejaVuSans", "DejaVuSans-Bold", "DejaVuSans-Oblique", "DejaVuSans-BoldOblique", "DejaVuSansMono")
+    shipped = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
+    for name, filename in build_report.FONT_FILES.items():
+        assert Path(pdfmetrics.getFont(name).face.filename) == shipped / filename
+
+
+def test_register_fonts_fails_with_a_clear_message_when_the_font_files_are_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(build_report, "_font_dir", lambda: tmp_path)
+    with pytest.raises(RuntimeError, match="font files not found"):
+        build_report.register_fonts()
+
+
+def test_build_pdf_reports_the_pinned_font(tmp_path):
+    result = build_report.build_pdf(input_path=ROOT / "report" / "report.md", output_path=tmp_path / "report.pdf")
+    assert result["fonts"] == "DejaVuSans"
+    assert b"DejaVuSans" in (tmp_path / "report.pdf").read_bytes()
 
 
 def test_heading_followed_by_figure_is_grouped_in_one_keep_together():

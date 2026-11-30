@@ -1,6 +1,6 @@
 # RAG for text mining
 
-Evaluation of retrieval and citation-grounded answering over 25 Brazilian Portuguese technical documents. The curated corpus, chunks and evaluation set are frozen. The M4 evaluation uses blind human grades for all 70 final answers across seven models. `gemini-3.5-flash-lite` remains the primary model. [Report](report/report.pdf) · [Executed notebook](notebooks/rag_evaluation.ipynb) · [Grading protocol](docs/grading.md)
+Evaluation of retrieval and citation-grounded answering over 25 Brazilian Portuguese technical documents. The curated corpus, chunks and evaluation set are frozen. The evaluation uses blind human grades for all 70 final answers across seven models. `gemini-3.5-flash-lite` remains the primary model. [Report](report/report.pdf) · [Executed notebook](notebooks/rag_evaluation.ipynb) · [Grading protocol](docs/grading.md)
 
 ## Quick start
 
@@ -37,13 +37,13 @@ To reproduce the committed results from a fresh clone, follow [docs/runbooks/rep
 | `src/retrieve.py` | TF-IDF and dense retrieval, rankings and metrics |
 | `src/rag.py` | RAG runner, citation checks and grading sheets |
 | `src/evaluate.py`, `tests/test_evaluate.py` | Offline evaluation and validation of the blind grades and retrieval results |
-| `src/build_report.py`, `tests/test_build_report.py` | Rebuilds `report/report.pdf` from `report/report.md` and `report/figures/` (enforces `<= 2` pages) |
+| `src/build_report.py`, `tests/test_build_report.py` | Builds `report/report.pdf` from `report/report.md` and `report/figures/` (enforces `<= 2` pages) |
 | `src/llm.py`, `src/common.py` | Gemini and Ollama wrappers; paths, JSONL I/O, chunking, manifest check |
 | `rag_models.toml` | Models for the RAG runner and their settings |
 | `tests/` | `pytest` tests (`pytest.ini` sets `pythonpath = src`) |
 | `data/` | Frozen corpus and eval set |
-| `runs/` | Retrieval rankings, RAG logs, returned grading CSVs and M4 summary |
-| `notebooks/rag_evaluation.ipynb` | Executed M1–M4 evaluation and failure analyses |
+| `runs/` | Retrieval rankings, RAG logs, returned grading CSVs and the evaluation summary |
+| `notebooks/rag_evaluation.ipynb` | Executed evaluation (corpus, retrieval, RAG runs, grades) and failure analyses |
 | `report/` | Two-page report in Markdown and PDF, plus the notebook figures |
 | `local-llm/` | Optional Ollama server for local models |
 | `.devcontainer/` | Devcontainer configuration |
@@ -55,8 +55,8 @@ python src/retrieve.py                            # rank all chunks with both re
 python src/rag.py                                 # answer the 5 paired questions with both retrievers (default model from rag_models.toml)
 python src/rag.py --model llama3.1:8b             # a chosen model, here a local one (server and pulled tag needed)
 python src/rag.py --dev Q006 --model llama3.1:8b  # development run on a non-paired question
-python src/evaluate.py                            # recompute the M4 summary from saved files
-python src/build_report.py                        # rebuild report/report.pdf from report/report.md (<= 2 pages)
+python src/evaluate.py                            # recompute the evaluation summary from saved files
+python src/build_report.py                        # build report/report.pdf from report/report.md (<= 2 pages)
 python -m pytest                                  # tests
 ```
 
