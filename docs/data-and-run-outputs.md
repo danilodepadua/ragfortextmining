@@ -1,6 +1,6 @@
 # Data files and run outputs
 
-This page lists the experiment inputs and outputs. `data/MANIFEST.json` records the SHA-256 hashes of the frozen corpus and evaluation files. The devcontainer mounts `data/` read-only. `runs/` holds retrieval results, saved RAG logs, returned grades and the M4 summary. [Devcontainer](devcontainer.md)
+This page lists the experiment inputs and outputs. `data/MANIFEST.json` records the SHA-256 hashes of the frozen corpus and evaluation files. The devcontainer mounts `data/` read-only. `runs/` holds retrieval results, saved RAG logs, returned grades and the evaluation summary. [Devcontainer](devcontainer.md)
 
 ## Data files
 
@@ -36,14 +36,16 @@ Rebuilding changes the hashes in `data/MANIFEST.json`: the corpus is frozen, so 
 
 `<model>` is the model name made filename-safe (characters outside `A-Za-z0-9._-` become `_`). The 7 committed models are `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemma-4-26b-a4b-it`, `llama3.1_8b`, `qwen3_8b`, `gemma4_e4b` and `llama3.2_3b`.
 
-## M4 analysis artifacts
+## Evaluation and report artifacts
 
 | File | Content |
 | --- | --- |
 | `src/evaluate.py`, `tests/test_evaluate.py` | Summary generation and evaluation tests |
-| `src/build_report.py`, `tests/test_build_report.py` | PDF report builder from `report/report.md` and figures, with a two-page check |
+| `src/build_report.py`, `tests/test_build_report.py` | PDF report builder from `report/report.md` and figures, with a two-page check (see the note below) |
 | `notebooks/rag_evaluation.ipynb` | Executed evaluation with tables, figures and quoted failure evidence |
-| `report/report.md`, `report/report.pdf` | Editable report and verified two-page PDF |
+| `report/report.md`, `report/report.pdf` | Editable report and its two-page PDF |
 | `report/figures/*.png` | Figures for retrieval, model grounding and the question-by-model grade matrix |
+
+The PDF build is not byte-reproducible: every run writes a new creation date and document ID, and the builder embeds Lato when installed and otherwise falls back to DejaVuSans. The committed `report/report.pdf` embeds Lato; the devcontainer has no Lato, so its build uses DejaVuSans and still fits two pages. Check a build by the page count, not by a byte comparison ([reproduce-results.md](runbooks/reproduce-results.md)).
 
 Related: [retrieval.md](retrieval.md), [rag-runner.md](rag-runner.md), [grading.md](grading.md).
