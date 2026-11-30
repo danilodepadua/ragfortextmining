@@ -4,7 +4,7 @@ The RAG answers are graded by hand by a second person (the grader) from blind sh
 
 ## Status
 
-Member B returned completed blind grades for all seven models, ten answers per model. `python src/evaluate.py` validates the exact CSV header, the G01–G10 coverage and the N/A rule before joining by `g_id`. The evaluation resolves the grade files through `rag_models.toml`. [Summary](../runs/m4_evaluation_summary.json) · [Executed notebook](../notebooks/rag_evaluation.ipynb)
+The grader returned completed blind grades for all seven models, ten answers per model. `python src/evaluate.py` validates the exact CSV header, the G01–G10 coverage and the N/A rule before joining by `g_id`. The evaluation resolves the grade files through `rag_models.toml`. [Summary](../runs/m4_evaluation_summary.json) · [Executed notebook](../notebooks/rag_evaluation.ipynb)
 
 ## Handoff
 
