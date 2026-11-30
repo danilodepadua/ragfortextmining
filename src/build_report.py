@@ -63,28 +63,26 @@ class FontSet:
     mono: str
 
 
-def _font_search_dirs() -> list[Path]:
-    dirs = [
-        Path("/usr/share/fonts/truetype/lato"),
-        Path("/usr/share/fonts/truetype/dejavu"),
-        Path("/usr/local/share/fonts"),
-        Path.home() / ".local" / "share" / "fonts",
-    ]
+# The report always uses the DejaVu files that ship with the pinned matplotlib (.devcontainer/requirements-dev.txt),
+# so the fonts, and with them the line breaks and the page count, are the same on every machine.
+FONT_FILES = {
+    "DejaVuSans": "DejaVuSans.ttf",
+    "DejaVuSans-Bold": "DejaVuSans-Bold.ttf",
+    "DejaVuSans-Oblique": "DejaVuSans-Oblique.ttf",
+    "DejaVuSans-BoldOblique": "DejaVuSans-BoldOblique.ttf",
+    "DejaVuSansMono": "DejaVuSansMono.ttf",
+}
+
+
+def _font_dir() -> Path:
     try:
         import matplotlib
-
-        dirs.append(Path(matplotlib.get_data_path()) / "fonts" / "ttf")
-    except Exception:
-        pass
-    return [d for d in dirs if d.is_dir()]
-
-
-def _find_font(filename: str, search_dirs: list[Path]) -> Path | None:
-    for base in search_dirs:
-        direct = base / filename
-        if direct.is_file():
-            return direct
-    return None
+    except ImportError as exc:
+        raise RuntimeError(
+            "matplotlib is needed for the report fonts: install .devcontainer/requirements-dev.txt "
+            "(rebuild the devcontainer if it was created earlier)"
+        ) from exc
+    return Path(matplotlib.get_data_path()) / "fonts" / "ttf"
 
 
 def _register_ttfont(name: str, path: Path) -> None:
@@ -93,47 +91,21 @@ def _register_ttfont(name: str, path: Path) -> None:
 
 
 def register_fonts() -> FontSet:
-    """Register Lato + DejaVuSansMono when present, falling back to DejaVuSans or Helvetica."""
-    dirs = _font_search_dirs()
-
-    mono_path = _find_font("DejaVuSansMono.ttf", dirs)
-    if mono_path is not None:
-        _register_ttfont("DejaVuSansMono", mono_path)
-        mono = "DejaVuSansMono"
-    else:
-        mono = "Courier"
-
-    candidates = [
-        (
-            "Lato",
-            ("Lato-Regular", "Lato-Regular.ttf"),
-            ("Lato-Bold", "Lato-Bold.ttf"),
-            ("Lato-Italic", "Lato-Italic.ttf"),
-            ("Lato-BoldItalic", "Lato-BoldItalic.ttf"),
-        ),
-        (
-            "DejaVuSans",
-            ("DejaVuSans", "DejaVuSans.ttf"),
-            ("DejaVuSans-Bold", "DejaVuSans-Bold.ttf"),
-            ("DejaVuSans-Oblique", "DejaVuSans-Oblique.ttf"),
-            ("DejaVuSans-BoldOblique", "DejaVuSans-BoldOblique.ttf"),
-        ),
-    ]
-    for family, reg, bold, italic, bold_italic in candidates:
-        paths = [_find_font(filename, dirs) for _, filename in (reg, bold, italic, bold_italic)]
-        if all(p is not None for p in paths):
-            for (font_name, _), path in zip((reg, bold, italic, bold_italic), paths):
-                _register_ttfont(font_name, path)
-            pdfmetrics.registerFontFamily(
-                family,
-                normal=reg[0],
-                bold=bold[0],
-                italic=italic[0],
-                boldItalic=bold_italic[0],
-            )
-            return FontSet(reg[0], bold[0], italic[0], bold_italic[0], mono)
-
-    return FontSet("Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique", mono)
+    """Register DejaVuSans (regular, bold, oblique, bold oblique) and DejaVuSansMono from matplotlib's own files."""
+    base = _font_dir()
+    missing = [filename for filename in FONT_FILES.values() if not (base / filename).is_file()]
+    if missing:
+        raise RuntimeError(f"font files not found in {base}: {', '.join(missing)} (reinstall the pinned matplotlib)")
+    for name, filename in FONT_FILES.items():
+        _register_ttfont(name, base / filename)
+    pdfmetrics.registerFontFamily(
+        "DejaVuSans",
+        normal="DejaVuSans",
+        bold="DejaVuSans-Bold",
+        italic="DejaVuSans-Oblique",
+        boldItalic="DejaVuSans-BoldOblique",
+    )
+    return FontSet("DejaVuSans", "DejaVuSans-Bold", "DejaVuSans-Oblique", "DejaVuSans-BoldOblique", "DejaVuSansMono")
 
 
 def inline_markup(text: str, fonts: FontSet) -> str:

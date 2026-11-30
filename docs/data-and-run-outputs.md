@@ -46,6 +46,6 @@ Rebuilding changes the hashes in `data/MANIFEST.json`: the corpus is frozen, so 
 | `report/report.md`, `report/report.pdf` | Editable report and its two-page PDF |
 | `report/figures/*.png` | Figures for retrieval, model grounding and the question-by-model grade matrix |
 
-The PDF build is not byte-reproducible: every run writes a new creation date and document ID, and the builder embeds Lato when installed and otherwise falls back to DejaVuSans. The committed `report/report.pdf` embeds Lato; the devcontainer has no Lato, so its build uses DejaVuSans and still fits two pages. Check a build by the page count, not by a byte comparison ([reproduce-results.md](runbooks/reproduce-results.md)).
+The PDF build is not byte-reproducible: every run writes a new creation date and document ID, and the builder always embeds the DejaVu Sans fonts shipped inside the pinned `matplotlib`, so a build has the same fonts, line breaks and page count wherever the pinned dev requirements are installed. The committed `report/report.pdf` predates this font pinning (it was made with Lato), so a rebuild does not reproduce it. Check a build by the page count, not by a byte comparison ([reproduce-results.md](runbooks/reproduce-results.md)).
 
 Related: [retrieval.md](retrieval.md), [rag-runner.md](rag-runner.md), [grading.md](grading.md).
